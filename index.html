@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The 140 call</title>
+<meta name="claude:search" content="The story of one currency option, a one-month dollar-yen 140 call priced on 14 June 2022, told as a Japanese woodblock landscape. The exchange rate is a mountain ridge and the strike is a red sun on expiry day. Two sliders move the strike and the expiry to show what the option would have cost and paid, using Federal Reserve daily rates. An explorable explainer and hindsight toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--top:light-dark(#0f3f6e,#061526);--mid:light-dark(#4f8fb8,#123556);--low:light-dark(#dcebf0,#2b5673);
+--near:light-dark(#0b2b4c,#030c17);--far:light-dark(#8fb6cb,#1d4361);--snow:#fff;--onfar:light-dark(#0b2036,#fff);--sun:light-dark(#d8321f,#e2452f);
+--bg:light-dark(#fff,#071320);--ink:light-dark(#0b2036,#eef4f7);--soft:light-dark(#47596a,#a9bbc8);--line:light-dark(#cfdbe2,#24405a);--bar:light-dark(#4f8fb8,#4f8fb8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Zen Kaku Gothic New","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}
+h1,h2,.big{font-family:"Zen Antique","Hiragino Mincho ProN",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(26px,3vw,34px)}
+.in{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+.sky{background:linear-gradient(var(--top),var(--mid) 58%,var(--low));color:#fff;padding-top:clamp(24px,4vw,48px)}
+.sky p{max-width:56ch;margin-top:12px;font-size:18px}
+#ridge{display:block;width:100%;height:clamp(330px,52vh,520px);margin-top:-6px}
+#ridge text{font:500 14px "Zen Kaku Gothic New",sans-serif;fill:#fff}
+.panel{display:grid;gap:28px 56px;padding-block:clamp(28px,4vw,48px)}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.ctl output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0 0 10px;accent-color:var(--sun);cursor:pointer}
+.set{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.say{font-size:clamp(22px,2.6vw,28px);line-height:1.25;margin-bottom:18px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+dt{color:var(--soft);font-size:15px;line-height:1.3}
+.big{font-size:clamp(24px,3.6vw,38px);font-variant-numeric:tabular-nums;margin-top:4px}
+.lost{color:light-dark(#c02a18,#ff8674)}
+.days{border-top:1px solid var(--line);padding-block:clamp(28px,4vw,48px)}
+.days p{max-width:66ch;margin-top:8px}
+#bars{display:flex;align-items:flex-end;gap:clamp(1px,.35vw,4px);height:190px;margin-top:22px;border-bottom:2px solid var(--ink)}
+#bars i{flex:1;background:var(--bar);min-height:2px}#bars i.hit{background:var(--sun)}
+.ends{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font-size:15px}
+.ends span:last-child{text-align:right}
+footer{border-top:1px solid var(--line);padding-block:24px 44px;color:var(--soft);font-size:15px}
+footer p{max-width:80ch}footer p+p{margin-top:8px}a{color:inherit}
+@media(min-width:860px){.panel{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}dl div:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="sky"><div class="in"><h1>The 140 call</h1>
+<p>On 14 June 2022 a small notebook priced a one-month option on the dollar passing 140 yen. It ran for 30 days. On the last one the dollar reached about 139.4, then fell back.</p></div>
+<svg id="ridge" role="img" aria-label="Dollar-yen from June to September 2022 drawn as a mountain ridge, with the strike as a red sun on expiry day"></svg></header>
+<main>
+<section class="in panel">
+<div class="ctl">
+<label for="k">Strike <output id="ko" for="k"></output></label><input type="range" id="k" min="132" max="146" step="0.5" value="140">
+<label for="e">Expiry <output id="eo" for="e"></output></label><input type="range" id="e" min="1" value="1">
+<div class="set" id="set"></div>
+</div>
+<div aria-live="polite"><p class="say" id="say"></p>
+<dl><div><dt>Cost on 14 June</dt><dd class="big" id="cost"></dd></div><div><dt>Worth at expiry</dt><dd class="big" id="back"></dd></div><div><dt>Difference</dt><dd class="big" id="net"></dd></div></dl></div>
+</section>
+<section class="days"><div class="in"><h2>What it was worth each day</h2>
+<p id="dayt"></p>
+<div id="bars" role="img"></div><div class="ends"><span id="b0"></span><span id="b1"></span></div></div></section>
+</main>
+<footer><div class="in">
+<p>Amounts are for one million dollars, as in the notebook. Its inputs were spot 134.37, volatility 14.127%, a yen rate of -0.21% and a dollar rate of 1.465%, and they stay fixed here for every strike and date. Real quotes would have moved, so treat every figure except the first cost as a sketch.</p>
+<p>Daily rates are the New York noon rates in the <a href="https://www.federalreserve.gov/releases/h10/hist/dat00_ja.htm">Federal Reserve's H.10 table</a>. The 14 July peak was <a href="https://www.marketpulse.com/news/yen-tumbles-to-139/">reported at 139.39</a>, between those daily readings. The date is the day the notebook was uploaded. It doesn't say whether anyone bought the option. This is a look back, not advice.</p>
+</div></footer>
+<script>
+{
+// USD/JPY noon rates in New York, Federal Reserve H.10. Days marked ND in the table are left out.
+const RAW={6:'14 134.89,15 134.5,16 131.65,17 135.14,21 136.25,22 136.05,23 134.72,24 135.22,27 135.26,28 136.19,29 136.5,30 135.69',
+7:'1 135.09,5 135.72,6 135.66,7 135.99,8 136.16,11 137.29,12 136.68,13 137.34,14 138.94,15 138.57,18 138.23,19 137.94,20 138.16,21 137.94,22 136.12,25 136.72,26 136.62,27 137.31,28 134.45,29 133.25',
+8:'1 131.8,2 132.32,3 134.18,4 133.28,5 135.33,8 134.73,9 134.95,10 132.58,11 132.66,12 133.57,15 133.13,16 134.38,17 135.4,18 135.29,19 137.01,22 137.57,23 136.36,24 136.92,25 136.83,26 137.07,29 138.74,30 138.73,31 138.69',
+9:'1 139.93,2 140.03,6 142.95,7 144.39,8 144.05,9 142.44,12 142.41,13 144.3,14 142.93,15 143.57,16 143.04,19 143.34,20 143.64,21 144.14,22 142.16,23 143.18,26 144.45,27 144.71,28 144.15,29 144.45,30 144.71'};
+const MON={6:'June',7:'July',8:'August',9:'September'},t0=Date.UTC(2022,5,14);
+const D=Object.entries(RAW).flatMap(([m,s])=>s.split(',').map(x=>{const[d,r]=x.split(' ');return{m:+m,d:+d,r:+r,n:(Date.UTC(2022,m-1,+d)-t0)/864e5,s:d+' '+MON[m]}}));
+const $=i=>document.getElementById(i),N=1e6,S0=134.37,RD=-.0021,RF=.01465,VOL=.14127;
+// Normal distribution by series, accurate far beyond what the page prints.
+const cdf=x=>{if(x<-7)return 0;if(x>7)return 1;let s=x,t=x;for(let i=3;i<300;i+=2){t*=x*x/i;s+=t;if(Math.abs(t)<1e-16)break}return .5+s*Math.exp(-(x**2)/2)/Math.sqrt(2*Math.PI)};
+// The notebook's Garman-Kohlhagen call, in yen per dollar, with its 360-day year.
+const call=(S,K,days)=>{if(days<=0)return Math.max(S-K,0);const t=days/360,v=VOL*Math.sqrt(t),d=(Math.log(S/K)+(RD-RF)*t)/v+v/2;return S*Math.exp(-RF*t)*cdf(d)-K*Math.exp(-RD*t)*cdf(d-v)};
+const usd=(S,K,days)=>call(S,K,days)/S*N,money=x=>(x<0?'-':'')+'$'+Math.abs(Math.round(x)).toLocaleString('en-US');
+const idx=s=>D.findIndex(x=>x.s===s);
+const SETS=[['The notebook’s option',140,'14 July'],['Two yen lower',138,'14 July'],['Two more months',140,'14 September']];
+$('e').max=D.length-1;$('e').value=idx('14 July');
+$('set').innerHTML=SETS.map(([l,k,e],i)=>`<button type="button" data-i="${i}">${l}</button>`).join('');
+function ridge(K,x){
+ const el=$('ridge'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const lo=126,hi=148,px=n=>n/D.at(-1).n*W,py=r=>(hi-r)/(hi-lo)*H,e=D[x],ex=px(e.n),ky=py(K),small=W<560;
+ const path=a=>a.map(p=>`${px(p.n).toFixed(1)} ${py(p.r).toFixed(1)}`).join('L');
+ const a=D.slice(0,x+1),z=D.slice(x),area=(q)=>`M${px(q[0].n)} ${H}L${path(q)}L${px(q.at(-1).n)} ${H}Z`,R=small?26:40;
+ const right=ex<W-150,lab=right?ex+R+10:ex-R-10;
+ const months=[7,8,9].map(m=>D.find(p=>p.m===m)).filter(p=>px(p.n)>110).map(p=>`<text x="${px(p.n)+4}" y="${H-12}"${px(p.n)>=ex?' style="fill:var(--onfar)"':''}>${MON[p.m]}</text>`).join('');
+ el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ el.innerHTML=`<line x1="0" x2="${W}" y1="${ky}" y2="${ky}" stroke="#fff" stroke-opacity=".75" stroke-dasharray="2 6" stroke-width="2"/>
+ <circle cx="${ex}" cy="${ky}" r="${R}" fill="var(--sun)"/>
+ <path d="${area(z)}" fill="var(--far)"/><path d="${area(a)}" fill="var(--near)"/>
+ <path d="M${path(z)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M${path(a)}" fill="none" stroke="var(--snow)" stroke-width="4" stroke-linejoin="round"/>
+ <line x1="${ex}" x2="${ex}" y1="${py(e.r)}" y2="${H}" stroke="#fff" stroke-opacity=".6"/>
+ <text x="${W<900?16:24}" y="${ky-10}">Strike ${K.toFixed(K%1?1:0)}</text>
+ <text x="${lab}" y="${ky-14}" text-anchor="${right?'start':'end'}" font-weight="700">${e.s}: ${e.r.toFixed(2)}</text>
+ <text x="${W<900?16:24}" y="${H-12}">14 June</text>${months}`}
+function show(){
+ const K=+$('k').value,x=+$('e').value,e=D[x],cost=Math.round(usd(S0,K,e.n)),back=Math.round(usd(e.r,K,0)),net=back-cost,gap=e.r-K;
+ $('ko').textContent=K.toFixed(1);$('eo').textContent=`${e.s} 2022, ${e.n} ${e.n===1?'day':'days'}`;
+ $('cost').textContent=money(cost);$('back').textContent=money(back);$('net').textContent=(net>0?'+':'')+money(net);$('net').className='big'+(net<0?' lost':'');
+ const passed=D.slice(1,x+1).find(p=>p.r>K);
+ $('say').textContent=gap>0?`The dollar finished ${gap.toFixed(2)} yen above the strike${net<0?', but that didn’t cover the cost':''}.`:passed?`The dollar was above the strike on ${passed.s}, but finished ${Math.abs(gap).toFixed(2)} yen short.`:`It finished ${Math.abs(gap).toFixed(2)} yen short and expired worth nothing.`;
+ document.querySelectorAll('#set button').forEach(b=>{const s=SETS[b.dataset.i];b.setAttribute('aria-pressed',s[1]===K&&idx(s[2])===x)});
+ const v=D.slice(0,x+1).map((p,i)=>({s:p.s,r:p.r,v:i?usd(p.r,K,e.n-p.n):cost})),top=Math.max(...v.map(q=>q.v),1),hi=v.reduce((a,b)=>b.v>a.v?b:a);
+ $('bars').innerHTML=v.map(q=>`<i class="${q.r>K?'hit':''}" style="height:${q.v/top*100}%" title="${q.s}: ${money(q.v)}"></i>`).join('');
+ $('bars').setAttribute('aria-label',`Option value each day, from ${money(v[0].v)} to ${money(v.at(-1).v)}, highest ${money(hi.v)} on ${hi.s}`);
+ $('b0').textContent=`14 June: ${money(v[0].v)}`;$('b1').textContent=`${e.s}: ${money(v.at(-1).v)}`;
+ const up=D[x].r>D[0].r;
+ $('dayt').textContent=`${hi===v[0]?'It was never worth more than on the first day.':`Its best day was ${hi.s}, at ${money(hi.v)}.`} ${up&&back<cost?'The dollar rose, and the option still lost: each day that passed left less time to get above the strike. ':''}${v.some(q=>q.r>K)?'Red bars are days when the dollar was above the strike.':'The dollar was never above the strike at noon.'}`;
+ ridge(K,x)}
+for(const i of['k','e'])$(i).addEventListener('input',show);
+$('set').addEventListener('click',ev=>{const s=SETS[ev.target.dataset.i];if(!s)return;$('k').value=s[1];$('e').value=idx(s[2]);show()});
+const ro=new ResizeObserver(()=>ridge(+$('k').value,+$('e').value));ro.observe($('ridge'));
+const start=(d={})=>{if(d.k){$('k').value=d.k;$('e').value=d.e}show()},hot=window.claude?.hot;
+hot?.snapshot?.(()=>({k:$('k').value,e:$('e').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
